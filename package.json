@@ -5,6 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vercel dev",
-    "start": "python3 -m http.server 5500"
+    "start": "node server.js",
+    "serve:static": "python3 -m http.server 5500"
+  },
+  "dependencies": {
+    "express": "^4.22.3"
   }
 }

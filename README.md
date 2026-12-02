@@ -95,5 +95,54 @@ vercel dev
 - API abuse protection with rate limiting
 - Graceful handling for invalid input, not found, network failures, and GitHub upstream failures
 
+## DevOps & Deployment Architecture
+
+Vercel remains supported as before. For containerized deployments, Express serves the existing static frontend and maps JavaScript handlers under `api/` to `/api/*`; Docker Compose places Nginx in front of the app.
+
+```text
+GitHub
+  -> GitHub Actions (CI + Trivy scan)
+  -> Docker Hub
+  -> EC2 + Nginx reverse proxy
+  -> DevDetective app
+```
+
+### Run locally with Docker
+
+Copy `.env.example` to `.env` and set any required values, such as `GITHUB_TOKEN`. Then build and start the app and Nginx:
+
+```bash
+docker compose up --build -d
+```
+
+Open `http://localhost` or verify the container endpoint at `http://localhost/health`. To stop the services:
+
+```bash
+docker compose down
+```
+
+To run the app container directly without Nginx:
+
+```bash
+docker build -t dev-detective:local .
+docker run --rm --env-file .env -p 3000:3000 dev-detective:local
+```
+
+### GitHub Actions configuration
+
+Set these GitHub repository secrets for publishing images to Docker Hub:
+
+- `DOCKERHUB_USERNAME` — Docker Hub account or organization name.
+- `DOCKERHUB_TOKEN` — Docker Hub access token with permission to push the `dev-detective` repository.
+
+The EC2 deployment job is disabled by default. To enable it, set the repository variable `ENABLE_EC2_DEPLOY` to `true`, and configure these secrets:
+
+- `EC2_HOST` — EC2 public host name or IP address.
+- `EC2_USERNAME` — SSH login user.
+- `EC2_SSH_KEY` — private SSH key for that user.
+- `EC2_PORT` — optional SSH port; defaults to `22`.
+
+The deployment expects Docker Compose and a checkout of this repository on the EC2 instance (default path `/opt/dev-detective`). Set the optional repository variable `EC2_APP_DIR` to use another directory. Ensure that directory has a `.env` file and that the instance can pull the Docker Hub image.
+
 
 
