@@ -844,6 +844,21 @@
                             <p id="scoreSummary" class="muted">Run analysis to generate score</p>
                         </div>
                     </div>
+                    <div style="margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); display: grid; gap: 0.75rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;">
+                            <span class="muted" style="font-size: 0.85rem;">Hireability Score</span>
+                            <strong id="hireabilityScore" style="font-size: 1.1rem;">--</strong>
+                        </div>
+                        <p id="hireabilityHint" class="muted" style="margin: 0; font-size: 0.8rem;">Weighted recruiter-fit index</p>
+                        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-top: 0.25rem;">
+                            <span class="muted" style="font-size: 0.85rem;">Portfolio Readiness</span>
+                            <strong id="readinessLevel" style="font-size: 0.95rem;">--</strong>
+                        </div>
+                        <div class="readiness-track" aria-hidden="true">
+                            <span id="readinessBar" style="width: 0%;"></span>
+                        </div>
+                        <p id="readinessHint" class="muted" style="margin: 0; font-size: 0.8rem;">Analyze a profile to classify readiness</p>
+                    </div>
                 </article>
 
                 <!-- Insights -->
@@ -928,8 +943,9 @@
                         <tr>
                             <th>Repository</th>
                             <th>Importance</th>
-                            <th>⭐ Stars</th>
+                            <th>Stars / Forks / Watchers</th>
                             <th>Last Push</th>
+                            <th>README</th>
                         </tr>
                         </thead>
                         <tbody id="repoRankingTable"></tbody>
@@ -1026,6 +1042,22 @@ function downloadReport(format) {
 function downloadMarkdownReport() {
     const profileName = document.getElementById('profileName').textContent || 'profile';
     const timestamp = new Date().toISOString().split('T')[0];
+
+    if (typeof window.devDetectiveBuildMarkdownReport === 'function') {
+        const fullMarkdown = window.devDetectiveBuildMarkdownReport();
+        if (fullMarkdown) {
+            const blob = new Blob([fullMarkdown], { type: 'text/markdown;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${profileName}-devdetective-${timestamp}.md`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            return;
+        }
+    }
+
+    // Fallback summary when no full analysis object is loaded
     
     // Get all analysis content
     const score = document.getElementById('overallScore').textContent;

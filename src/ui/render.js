@@ -10,6 +10,12 @@ import {
   severityColor
 } from "../utils/core.js";
 
+function setText(element, value) {
+  if (element) {
+    element.textContent = value;
+  }
+}
+
 export function renderInitialState(ui) {
   renderPinnedRepos({ source: "fallback", items: [] }, ui);
 
@@ -30,15 +36,19 @@ export function renderInitialState(ui) {
     ui
   );
 
-  ui.aiRecruiterVerdict.textContent = "Pending";
-  ui.aiRecruiterVerdict.className = "chip chip-neutral";
-  ui.aiRecruiterSummary.textContent = "Run an analysis to get recruiter-style interview feedback simulation.";
+  if (ui.aiRecruiterVerdict) {
+    ui.aiRecruiterVerdict.textContent = "Pending";
+    ui.aiRecruiterVerdict.className = "chip chip-neutral";
+  }
+  setText(ui.aiRecruiterSummary, "Run an analysis to get recruiter-style interview feedback simulation.");
 
-  ui.hireabilityScore.textContent = "--";
-  ui.hireabilityHint.textContent = "Weighted recruiter-fit index";
-  ui.readinessLevel.textContent = "--";
-  ui.readinessHint.textContent = "Analyze a profile to classify readiness";
-  ui.readinessBar.style.width = "0%";
+  setText(ui.hireabilityScore, "--");
+  setText(ui.hireabilityHint, "Weighted recruiter-fit index");
+  setText(ui.readinessLevel, "--");
+  setText(ui.readinessHint, "Analyze a profile to classify readiness");
+  if (ui.readinessBar) {
+    ui.readinessBar.style.width = "0%";
+  }
 }
 
 export function renderAnalysis(result, ui) {
@@ -58,6 +68,10 @@ export function renderAnalysis(result, ui) {
 }
 
 export function renderHistory(history, ui, onSelect) {
+  if (!ui.historyList) {
+    return;
+  }
+
   clearChildren(ui.historyList);
 
   if (!history.length) {
@@ -83,49 +97,65 @@ function renderProfile(result, ui) {
   const profile = result.profile;
   const metrics = result.metrics;
 
-  ui.avatarImg.src = profile.avatarUrl || "Images/logo.png";
-  ui.avatarImg.alt = `${profile.login} avatar`;
+  if (ui.avatarImg) {
+    ui.avatarImg.src = profile.avatarUrl || "Images/logo.png";
+    ui.avatarImg.alt = `${profile.login} avatar`;
+  }
 
-  ui.profileName.textContent = profile.name;
-  ui.profileHandle.textContent = `@${profile.login}`;
+  setText(ui.profileName, profile.name);
+  setText(ui.profileHandle, `@${profile.login}`);
 
-  ui.profileLink.href = profile.htmlUrl;
-  ui.profileLink.textContent = profile.htmlUrl;
+  if (ui.profileLink) {
+    ui.profileLink.href = profile.htmlUrl;
+    ui.profileLink.textContent = profile.htmlUrl;
+  }
 
-  ui.profileBio.textContent = profile.bio || "No bio provided.";
+  setText(ui.profileBio, profile.bio || "No bio provided.");
 
-  ui.statRepos.textContent = String(profile.publicRepos);
-  ui.statFollowers.textContent = formatCompactNumber(profile.followers);
-  ui.statFollowing.textContent = formatCompactNumber(profile.following);
-  ui.statLastPush.textContent = metrics.lastPushDate ? formatDate(metrics.lastPushDate) : "No push data";
-  ui.statPrCount.textContent = formatCompactNumber(metrics.authoredPRCount);
-  ui.statIssueCount.textContent = formatCompactNumber(metrics.authoredIssueCount);
-  ui.statReviewCount.textContent = formatCompactNumber(metrics.authoredReviewCount);
+  setText(ui.statRepos, String(profile.publicRepos));
+  setText(ui.statFollowers, formatCompactNumber(profile.followers));
+  setText(ui.statFollowing, formatCompactNumber(profile.following));
+  setText(ui.statLastPush, metrics.lastPushDate ? formatDate(metrics.lastPushDate) : "No push data");
+  setText(ui.statPrCount, formatCompactNumber(metrics.authoredPRCount));
+  setText(ui.statIssueCount, formatCompactNumber(metrics.authoredIssueCount));
+  setText(ui.statReviewCount, formatCompactNumber(metrics.authoredReviewCount));
 }
 
 function renderScore(result, ui) {
   const severity = getSeverity(result.overallScore);
 
-  ui.overallScore.textContent = String(result.overallScore);
-  ui.overallScoreRing.style.setProperty("--score-value", String(result.overallScore));
-  ui.overallScoreRing.setAttribute("data-level", severity);
-  ui.scoreGrade.textContent = `Grade ${result.grade}`;
-  ui.scoreSummary.textContent = result.scoreSummary;
+  setText(ui.overallScore, String(result.overallScore));
+  if (ui.overallScoreRing) {
+    ui.overallScoreRing.style.setProperty("--score-value", String(result.overallScore));
+    ui.overallScoreRing.setAttribute("data-level", severity);
+  }
+  setText(ui.scoreGrade, `Grade ${result.grade}`);
+  setText(ui.scoreSummary, result.scoreSummary);
 
   const hireabilitySeverity = getSeverity(result.hireabilityScore);
-  ui.hireabilityScore.textContent = `${result.hireabilityScore}/100`;
-  ui.hireabilityScore.style.color = severityColor(hireabilitySeverity);
-  ui.hireabilityHint.textContent = "Calibrated from score, impact, recency, and hidden-risk penalties.";
+  if (ui.hireabilityScore) {
+    ui.hireabilityScore.textContent = `${result.hireabilityScore}/100`;
+    ui.hireabilityScore.style.color = severityColor(hireabilitySeverity);
+  }
+  setText(ui.hireabilityHint, "Calibrated from score, impact, recency, and hidden-risk penalties.");
 
-  ui.readinessLevel.textContent = result.readiness.label;
-  ui.readinessLevel.style.color = severityColor(result.readiness.severity);
-  ui.readinessHint.textContent = result.readiness.summary;
-  ui.readinessBar.style.width = `${result.readiness.percent}%`;
+  if (ui.readinessLevel) {
+    ui.readinessLevel.textContent = result.readiness.label;
+    ui.readinessLevel.style.color = severityColor(result.readiness.severity);
+  }
+  setText(ui.readinessHint, result.readiness.summary);
+  if (ui.readinessBar) {
+    ui.readinessBar.style.width = `${result.readiness.percent}%`;
+  }
 }
 
 function renderSubscores(subscores) {
   Object.entries(SUBSCORE_ID_MAP).forEach(([key, elementId]) => {
     const element = document.getElementById(elementId);
+    if (!element) {
+      return;
+    }
+
     const value = subscores[key];
     const severity = getSeverity(value);
 
@@ -161,37 +191,49 @@ function renderScoringTransparency(result) {
 
 function renderRecruiterSimulation(simulation, ui) {
   if (!simulation) {
-    ui.aiRecruiterVerdict.textContent = "Pending";
-    ui.aiRecruiterVerdict.className = "chip chip-neutral";
-    ui.aiRecruiterSummary.textContent = "Run an analysis to get recruiter-style interview feedback simulation.";
+    if (ui.aiRecruiterVerdict) {
+      ui.aiRecruiterVerdict.textContent = "Pending";
+      ui.aiRecruiterVerdict.className = "chip chip-neutral";
+    }
+    setText(ui.aiRecruiterSummary, "Run an analysis to get recruiter-style interview feedback simulation.");
     renderInsightList(ui.aiRecruiterSignals, ["No recruiter simulation available."], "neutral");
     return;
   }
 
-  ui.aiRecruiterVerdict.textContent = simulation.verdict;
-  ui.aiRecruiterVerdict.className = `chip ${severityToChipClass(simulation.level || "warn")}`;
-  ui.aiRecruiterSummary.textContent = simulation.summary;
+  if (ui.aiRecruiterVerdict) {
+    ui.aiRecruiterVerdict.textContent = simulation.verdict;
+    ui.aiRecruiterVerdict.className = `chip ${severityToChipClass(simulation.level || "warn")}`;
+  }
+  setText(ui.aiRecruiterSummary, simulation.summary);
   renderInsightList(ui.aiRecruiterSignals, simulation.signals, simulation.level || "warn");
 }
 
 function renderCareerPath(careerPath, ui) {
   if (!careerPath) {
-    ui.careerPathTitle.textContent = "No career path recommendation";
-    ui.careerPathSummary.textContent = "Run an analysis to unlock role fit recommendations.";
-    ui.careerConfidence.textContent = "--";
-    ui.careerConfidence.className = "chip chip-neutral";
+    setText(ui.careerPathTitle, "No career path recommendation");
+    setText(ui.careerPathSummary, "Run an analysis to unlock role fit recommendations.");
+    if (ui.careerConfidence) {
+      ui.careerConfidence.textContent = "--";
+      ui.careerConfidence.className = "chip chip-neutral";
+    }
     renderInsightList(ui.careerSkillsList, ["No recommendations yet."], "neutral");
     return;
   }
 
-  ui.careerPathTitle.textContent = careerPath.title;
-  ui.careerPathSummary.textContent = careerPath.summary;
-  ui.careerConfidence.textContent = `${careerPath.confidence}% confidence`;
-  ui.careerConfidence.className = `chip ${severityToChipClass(getSeverity(careerPath.confidence))}`;
+  setText(ui.careerPathTitle, careerPath.title);
+  setText(ui.careerPathSummary, careerPath.summary);
+  if (ui.careerConfidence) {
+    ui.careerConfidence.textContent = `${careerPath.confidence}% confidence`;
+    ui.careerConfidence.className = `chip ${severityToChipClass(getSeverity(careerPath.confidence))}`;
+  }
   renderInsightList(ui.careerSkillsList, careerPath.nextSkills, "warn");
 }
 
 function renderRoadmap(roadmapItems, ui) {
+  if (!ui.roadmapList) {
+    return;
+  }
+
   clearChildren(ui.roadmapList);
 
   if (!Array.isArray(roadmapItems) || !roadmapItems.length) {
@@ -209,10 +251,16 @@ function renderRoadmap(roadmapItems, ui) {
 }
 
 function renderPinnedRepos(pinnedRepos, ui) {
-  clearChildren(ui.pinnedReposList);
+  if (ui.pinnedSourceBadge) {
+    ui.pinnedSourceBadge.textContent = pinnedRepos.source;
+    ui.pinnedSourceBadge.className = `chip ${pinnedRepos.source === "graphql" ? "chip-good" : "chip-warn"}`;
+  }
 
-  ui.pinnedSourceBadge.textContent = pinnedRepos.source;
-  ui.pinnedSourceBadge.className = `chip ${pinnedRepos.source === "graphql" ? "chip-good" : "chip-warn"}`;
+  if (!ui.pinnedReposList) {
+    return;
+  }
+
+  clearChildren(ui.pinnedReposList);
 
   if (!pinnedRepos.items.length) {
     appendEmptyState(ui.pinnedReposList, "No pinned repositories available.");
@@ -245,6 +293,10 @@ function renderPinnedRepos(pinnedRepos, ui) {
 }
 
 export function renderInsightList(container, items, tone) {
+  if (!container) {
+    return;
+  }
+
   clearChildren(container);
 
   if (!items || !items.length) {
@@ -269,6 +321,10 @@ export function renderInsightList(container, items, tone) {
 }
 
 function renderRepoRanking(rankedRepos, ui) {
+  if (!ui.repoRankingTable) {
+    return;
+  }
+
   clearChildren(ui.repoRankingTable);
 
   if (!rankedRepos.length) {
