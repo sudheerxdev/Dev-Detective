@@ -1,12 +1,32 @@
 {
   "name": "dev-detective-vercel",
   "version": "1.0.0",
+  "description": "Open-source GitHub Portfolio Analyzer & Enhancer with recruiter-style scoring, risk detection, and downloadable reports.",
   "private": true,
   "type": "module",
+  "license": "MIT",
+  "homepage": "https://dev-detective-t5y7.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sudheerxdev/Dev-Detective.git"
+  },
+  "keywords": [
+    "github",
+    "portfolio-analyzer",
+    "developer-tools",
+    "open-source",
+    "vercel",
+    "express"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "dev": "vercel dev",
     "start": "node server.js",
-    "serve:static": "python3 -m http.server 5500"
+    "serve:static": "python3 -m http.server 5500",
+    "check": "node --check server.js api/analyze.js api/_lib/analysis.js api/_lib/github.js api/_lib/rate-limit.js api/_lib/utils.js src/main.js src/config/constants.js src/report/markdown.js src/ui/charts.js src/ui/elements.js src/ui/render.js src/utils/core.js",
+    "test": "node --test tests/core.test.js tests/api.test.js tests/markdown.test.js"
   },
   "dependencies": {
     "express": "^4.22.3"

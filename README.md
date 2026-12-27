@@ -1,6 +1,10 @@
-# DevDetective 
+# DevDetective
 
-## Live Demo 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-green.svg)](package.json)
+[![CI/CD](https://github.com/sudheerxdev/Dev-Detective/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/sudheerxdev/Dev-Detective/actions/workflows/ci-cd.yml)
+
+## Live Demo
 
 https://dev-detective-t5y7.vercel.app/
 
@@ -141,5 +145,24 @@ The EC2 deployment job is disabled by default. To enable it, set the repository 
 
 The deployment expects Docker Compose and a checkout of this repository on the EC2 instance (default path `/opt/dev-detective`). Set the optional repository variable `EC2_APP_DIR` to use another directory. Ensure that directory has a `.env` file and that the instance can pull the Docker Hub image.
 
+## Testing & Verification
 
+Run syntax validation and the unit test suite (requires Node.js 20+):
+
+```bash
+npm run check
+npm test
+```
+
+GitHub Actions automatically runs both checks alongside Docker image vulnerability scanning via Trivy on pull requests and pushes to `main`.
+
+## Contributing & Community
+
+Contributions, bug reports, and feature ideas are welcome!
+
+- [Contributing Guide](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security Policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)
+- [License (MIT)](LICENSE)
 
