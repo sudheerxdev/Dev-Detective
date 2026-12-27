@@ -1,9 +1,13 @@
-const CACHE_NAME = "devdetective-v5";
+const CACHE_NAME = "devdetective-v6";
 
 const STATIC_ASSETS = [
     "./",
     "./index.html",
+    "./analyzer.html",
+    "./landing.html",
     "./style.css",
+    "./landing.css",
+    "./landing.js",
     "./src/main.js",
     "./src/config/constants.js",
     "./src/ui/elements.js",
@@ -59,6 +63,27 @@ self.addEventListener("fetch", (event) => {
         return;
     }
 
+    const isSameOrigin = url.origin === self.location.origin;
+    const isAppShellAsset =
+        isSameOrigin && ["document", "script", "style"].includes(request.destination);
+
+    // Network-first for HTML, JS, and CSS so deployments take effect immediately,
+    // while keeping offline PWA fallback when the network is unavailable.
+    if (isAppShellAsset) {
+        event.respondWith(
+            fetch(request)
+                .then((response) => {
+                    if (response && response.status === 200) {
+                        const responseClone = response.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
+                    }
+                    return response;
+                })
+                .catch(() => caches.match(request))
+        );
+        return;
+    }
+
     event.respondWith(
         caches.match(request).then((cached) => {
             if (cached) {
@@ -66,11 +91,10 @@ self.addEventListener("fetch", (event) => {
             }
 
             return fetch(request).then((response) => {
-                const isStatic =
-                    url.origin === self.location.origin &&
-                    ["document", "script", "style", "image", "font"].includes(request.destination);
+                const isStaticMedia =
+                    isSameOrigin && ["image", "font"].includes(request.destination);
 
-                if (isStatic && response && response.status === 200) {
+                if (isStaticMedia && response && response.status === 200) {
                     const responseClone = response.clone();
                     caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
                 }
