@@ -21,11 +21,15 @@
   "engines": {
     "node": ">=20.0.0"
   },
+  "bin": {
+    "dev-detective": "./cli.js"
+  },
   "scripts": {
     "dev": "vercel dev",
     "start": "node server.js",
+    "cli": "node cli.js",
     "serve:static": "python3 -m http.server 5500",
-    "check": "node --check server.js api/analyze.js api/_lib/analysis.js api/_lib/github.js api/_lib/rate-limit.js api/_lib/utils.js src/main.js src/config/constants.js src/report/markdown.js src/ui/charts.js src/ui/elements.js src/ui/render.js src/utils/core.js",
+    "check": "node --check server.js cli.js api/analyze.js api/_lib/analysis.js api/_lib/github.js api/_lib/rate-limit.js api/_lib/utils.js src/main.js src/config/constants.js src/report/markdown.js src/ui/charts.js src/ui/elements.js src/ui/render.js src/utils/core.js",
     "test": "node --test tests/core.test.js tests/api.test.js tests/markdown.test.js tests/render.test.js"
   },
   "dependencies": {

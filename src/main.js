@@ -121,6 +121,9 @@ async function handleAnalyze() {
 
     renderAnalysis(analysis, ui);
     renderCharts(analysis, state, ui);
+    if (typeof window.showVerifiedBadge === "function") {
+      window.showVerifiedBadge(true);
+    }
   } catch (error) {
     if (error.name === "AbortError") {
       return;
@@ -198,6 +201,9 @@ function handleHistorySelect(username) {
 }
 
 function handleAnalysisError(error) {
+  if (typeof window.showVerifiedBadge === "function") {
+    window.showVerifiedBadge(false);
+  }
   if (!(error instanceof ApiError)) {
     console.error("Analysis failed:", error);
     showError("Unexpected error while analyzing the profile.");

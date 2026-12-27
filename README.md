@@ -80,9 +80,26 @@ Vercel settings:
 
 ## Local Run
 
+### Node / Express server
+
+```bash
+npm start
+```
+
 ### Static frontend check
 
+```bash
+npm run serve:static
+```
 
+### CLI Usage
+
+Analyze any public GitHub profile directly from the terminal as Markdown or JSON:
+
+```bash
+node cli.js sudheerxdev
+node cli.js https://github.com/sudheerxdev --format json
+```
 
 ### Full Vercel-like local run (if Vercel CLI installed)
 

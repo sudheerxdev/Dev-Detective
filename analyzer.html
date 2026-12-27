@@ -957,27 +957,27 @@
             <section class="feedback-section">
                 <h2>Share Your Feedback</h2>
                 <p>Help us improve DevDetective with your thoughts and suggestions</p>
-                <div class="feedback-grid">
-                    <div class="feedback-card">
+                <div class="feedback-grid" id="feedbackCategoryGrid">
+                    <button type="button" class="feedback-card" data-category="bug" style="text-align: left; cursor: pointer; border: 2px solid var(--accent);">
                         <strong>📝 Report Issue</strong>
                         <p>Found a bug or unexpected result?</p>
-                    </div>
-                    <div class="feedback-card">
+                    </button>
+                    <button type="button" class="feedback-card" data-category="enhancement" style="text-align: left; cursor: pointer;">
                         <strong>✨ Feature Request</strong>
                         <p>Have an idea for a new feature?</p>
-                    </div>
-                    <div class="feedback-card">
+                    </button>
+                    <button type="button" class="feedback-card" data-category="feedback" style="text-align: left; cursor: pointer;">
                         <strong>⭐ General Feedback</strong>
                         <p>Share your overall experience</p>
-                    </div>
-                    <div class="feedback-card">
+                    </button>
+                    <button type="button" class="feedback-card" data-category="question" style="text-align: left; cursor: pointer;">
                         <strong>💬 Questions</strong>
                         <p>Need help or clarification?</p>
-                    </div>
+                    </button>
                 </div>
                 <div style="margin-top: 1.5rem;">
-                    <textarea placeholder="Your feedback here... (optional)" style="width: 100%; padding: 1rem; border: 1px solid var(--border); border-radius: 8px; font-family: Manrope; resize: vertical; min-height: 100px; background: var(--surface-soft); color: var(--text);"></textarea>
-                    <button style="margin-top: 1rem; padding: 0.75rem 1.5rem; background: var(--accent); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 200ms ease; font-family: Space Mono;" onmouseover="this.style.background='var(--accent-strong)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.background='var(--accent)'; this.style.transform='translateY(0)'">Send Feedback</button>
+                    <textarea id="feedbackMessage" placeholder="Your feedback here... (optional)" style="width: 100%; padding: 1rem; border: 1px solid var(--border); border-radius: 8px; font-family: Manrope; resize: vertical; min-height: 100px; background: var(--surface-soft); color: var(--text);"></textarea>
+                    <button type="button" id="sendFeedbackBtn" style="margin-top: 1rem; padding: 0.75rem 1.5rem; background: var(--accent); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 200ms ease; font-family: Space Mono;">Submit on GitHub</button>
                 </div>
             </section>
 
@@ -1180,15 +1180,56 @@ function downloadImageReport(format) {
 function showVerifiedBadge(isVerified) {
     const badge = document.getElementById('verifiedBadge');
     const statusText = document.getElementById('verifyStatusText');
-    if (isVerified) {
-        badge.classList.remove('hidden');
-        statusText.textContent = '✓ Verified';
-        statusText.style.color = 'var(--good)';
-    } else {
-        badge.classList.add('hidden');
-        statusText.textContent = 'Not verified';
+    if (badge) {
+        badge.classList.toggle('hidden', !isVerified);
+    }
+    if (statusText) {
+        statusText.textContent = isVerified ? '✓ Verified' : 'Not verified';
+        statusText.style.color = isVerified ? 'var(--good)' : '';
     }
 }
+window.showVerifiedBadge = showVerifiedBadge;
+
+// Wire feedback category cards and GitHub issue launcher
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('#feedbackCategoryGrid .feedback-card');
+    const sendBtn = document.getElementById('sendFeedbackBtn');
+    const messageEl = document.getElementById('feedbackMessage');
+    let selectedCategory = 'bug';
+
+    cards.forEach(function(card) {
+        card.addEventListener('click', function() {
+            selectedCategory = card.dataset.category || 'feedback';
+            cards.forEach(function(c) {
+                c.style.border = c === card ? '2px solid var(--accent)' : '';
+            });
+        });
+    });
+
+    if (sendBtn) {
+        sendBtn.addEventListener('click', function() {
+            const labels = {
+                bug: 'bug',
+                enhancement: 'enhancement',
+                feedback: 'feedback',
+                question: 'question'
+            };
+            const titles = {
+                bug: '[Bug]: ',
+                enhancement: '[Feature]: ',
+                feedback: '[Feedback]: ',
+                question: '[Question]: '
+            };
+            const note = messageEl ? messageEl.value.trim() : '';
+            const params = new URLSearchParams({
+                labels: labels[selectedCategory] || 'feedback',
+                title: titles[selectedCategory] || '[Feedback]: ',
+                body: note || 'Describe your feedback or issue here...'
+            });
+            window.open(`https://github.com/sudheerxdev/Dev-Detective/issues/new?${params.toString()}`, '_blank', 'noopener,noreferrer');
+        });
+    }
+});
 </script>
 
 </body>

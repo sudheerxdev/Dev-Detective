@@ -1,11 +1,68 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
+import handler from "../api/analyze.js";
+import { parseCliArgs } from "../cli.js";
 import { parseProfileInput } from "../api/_lib/github.js";
 import { getClientIp, mapWithConcurrency } from "../api/_lib/utils.js";
 import { enforceRateLimit } from "../api/_lib/rate-limit.js";
 import { preRankImportanceScore, buildAnalysisResult } from "../api/_lib/analysis.js";
 import { WEIGHTS } from "../src/config/constants.js";
+
+function createMockRes() {
+  const headers = {};
+  let statusCode = 200;
+  let body = null;
+  return {
+    headers,
+    get statusCode() {
+      return statusCode;
+    },
+    get body() {
+      return body;
+    },
+    setHeader(key, value) {
+      headers[key] = value;
+    },
+    status(code) {
+      statusCode = code;
+      return this;
+    },
+    json(payload) {
+      body = payload;
+      return this;
+    }
+  };
+}
+
+test("api/analyze rejects non-GET methods with 405", async () => {
+  const req = { method: "POST", headers: {}, query: {} };
+  const res = createMockRes();
+  await handler(req, res);
+
+  assert.equal(res.statusCode, 405);
+  assert.equal(res.body.ok, false);
+  assert.equal(res.body.error.type, "MethodNotAllowed");
+});
+
+test("api/analyze rejects invalid username query with 400 Validation", async () => {
+  const req = { method: "GET", headers: { "x-real-ip": "198.51.100.44" }, query: { username: "https://gitlab.com/user" } };
+  const res = createMockRes();
+  await handler(req, res);
+
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.body.ok, false);
+  assert.equal(res.body.error.type, "Validation");
+  assert.ok(res.headers["X-RateLimit-Limit"]);
+});
+
+test("parseCliArgs parses target, format, token, and help flags", () => {
+  assert.deepEqual(
+    parseCliArgs(["node", "cli.js", "sudheerxdev", "--format", "json", "--token", "abc"]),
+    { target: "sudheerxdev", format: "json", token: "abc", help: false }
+  );
+  assert.equal(parseCliArgs(["node", "cli.js", "--help"]).help, true);
+});
 
 test("parseProfileInput accepts usernames, @handles, and github.com URLs", () => {
   assert.deepEqual(parseProfileInput("SudheerXDev"), { ok: true, username: "sudheerxdev" });
