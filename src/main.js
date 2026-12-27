@@ -43,6 +43,9 @@ function init() {
   const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "light";
   applyTheme(savedTheme);
 
+  window.devDetectiveBuildMarkdownReport = () =>
+    state.analysisResult ? buildMarkdownReport(state.analysisResult) : null;
+
   renderInitialState(ui);
   renderHistory(state.history, ui, handleHistorySelect);
 
@@ -196,6 +199,7 @@ function handleHistorySelect(username) {
 
 function handleAnalysisError(error) {
   if (!(error instanceof ApiError)) {
+    console.error("Analysis failed:", error);
     showError("Unexpected error while analyzing the profile.");
     return;
   }
